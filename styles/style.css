@@ -652,12 +652,17 @@ textarea {
     display: grid;
     grid-template-columns: 1fr 260px;
     gap: 2rem;
+	align-items: start;
+}
+.game-info h2{
+	margin-top: 0;
 }
 
 .game-cover {
     width: 100%;
     max-width: 260px;
     border-radius: 8px;
+	margin-top: 0;
 }
 
 @media (max-width: 650px) {
