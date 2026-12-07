@@ -33,7 +33,7 @@ const gameImages = {
     "bsthelegendofzeldaancientstonetablets": "images/AncientStoneTablets.png",
     "hyrulewarriors": "images/HyruleWarriors.jpg",
     "thelegendofzeldafourswordsadventures": "images/FourSwordsAdventures.jpg",
-    "thelegendofzeldatriforceheroes": "images/triforce.webp",
+    "thelegendofzeldatriforceheroes": "images/TriforceHeros.webp",
     "thelegendofzeldabreathofthewild": "images/BreathoftheWild.jpg",
     "zeldathewandofgamelon": "images/WandofGamelon.jpg",
     "thelegendofzeldafourswords": "images/FourSwords.jpg",
