@@ -18,6 +18,12 @@ const textCount = document.getElementById("text-count");
 const FIELDS = ["name", "rating", "played", "text"];
 const gameId = new URLSearchParams(window.location.search).get("id");
 
+const gameImages = {
+    "ocarina-of-time": "images/ocarina-of-time.webp",
+    "breath-of-the-wild": "images/breath-of-the-wild.webp",
+    "tears-of-the-kingdom": "images/tears-of-the-kingdom.webp",
+};
+
 /* ---------- Game details ---------- */
 
 function renderGame(game) {
@@ -35,8 +41,17 @@ function renderGame(game) {
     });
     paintFav();
 
-    detail.replaceChildren(
-        el("a", { class: "back-link", href: "index.html", text: "← Back to all games" }),
+    const imagePath = gameImages[game.id] ?? "images/game-placeholder.webp";
+
+    const gameImage = el("img", {
+        class: "game-cover",
+        src: imagePath,
+        alt: `Cover art for ${game.name}`,
+    });
+
+    const gameInfo = el(
+        "div",
+        { class: "game-info" },
         el("h2", { id: "game-title", text: game.name }),
         el(
             "dl",
@@ -47,6 +62,11 @@ function renderGame(game) {
         ),
         el("p", { text: game.description || "No description available." }),
         favButton
+    );
+
+    detail.replaceChildren(
+        el("a", { class: "back-link", href: "index.html", text: "← Back to all games" }),
+        el("div", { class: "game-layout" }, gameInfo, gameImage)
     );
 }
 
@@ -74,141 +94,3 @@ function renderReviews() {
                 "li",
                 { class: "review" },
                 el(
-                    "div",
-                    { class: "review-head" },
-                    el("strong", { text: review.name }),
-                    el("span", {
-                        class: "stars",
-                        role: "img",
-                        "aria-label": `${review.rating} out of 5 stars`,
-                        text: stars(Number(review.rating)),
-                    })
-                ),
-                el("p", {
-                    class: "meta",
-                    text: `Played ${formatDate(review.played)}${review.recommend ? " · Recommends it" : ""}`,
-                }),
-                el("p", { text: review.text }),
-                el("button", {
-                    type: "button",
-                    class: "btn btn-small btn-danger",
-                    "aria-label": `Delete review by ${review.name}`,
-                    text: "Delete",
-                    onclick: () => {
-                        deleteReview(gameId, review.id);
-                        renderReviews();
-                    },
-                })
-            )
-        )
-    );
-}
-
-/* ---------- Form validation ---------- */
-
-function readForm() {
-    return {
-        name: form.elements.name.value,
-        rating: form.elements.rating.value,
-        played: form.elements.played.value,
-        text: form.elements.text.value,
-        recommend: form.elements.recommend.checked,
-    };
-}
-
-function paintError(field, message) {
-    const input = form.elements[field];
-    document.getElementById(`${field}-error`).textContent = message ?? "";
-    if (message) input.setAttribute("aria-invalid", "true");
-    else input.removeAttribute("aria-invalid");
-}
-
-function setupForm() {
-    form.elements.played.max = todayISO();
-
-    // Validate a single field when the user leaves it.
-    for (const field of FIELDS) {
-        form.elements[field].addEventListener("blur", () => {
-            paintError(field, validateReview(readForm())[field]);
-        });
-        form.elements[field].addEventListener("input", () => {
-            if (form.elements[field].getAttribute("aria-invalid")) {
-                paintError(field, validateReview(readForm())[field]);
-            }
-        });
-    }
-
-    form.elements.text.addEventListener("input", () => {
-        textCount.textContent = `${form.elements.text.value.length} / 500`;
-    });
-
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        formStatus.className = "form-status";
-
-        const data = readForm();
-        const errors = validateReview(data);
-        FIELDS.forEach((f) => paintError(f, errors[f]));
-
-        const firstBad = FIELDS.find((f) => errors[f]);
-        if (firstBad) {
-            formStatus.textContent = "Please fix the highlighted fields.";
-            formStatus.classList.add("is-error");
-            form.elements[firstBad].focus();
-            return;
-        }
-
-        const saved = addReview(gameId, {
-            name: data.name.trim(),
-            rating: Number(data.rating),
-            played: data.played,
-            text: data.text.trim(),
-            recommend: data.recommend,
-        });
-
-        if (!saved) {
-            formStatus.textContent = "Couldn't save your review (browser storage is unavailable).";
-            formStatus.classList.add("is-error");
-            return;
-        }
-
-        form.reset();
-        textCount.textContent = "0 / 500";
-        formStatus.textContent = "Review saved! Thanks, hero.";
-        formStatus.classList.add("is-success");
-        renderReviews();
-    });
-}
-
-/* ---------- Init ---------- */
-
-async function init() {
-    if (!gameId) {
-        showStatus(detail, "No game selected. Pick one from the menu or go back home.", { error: true });
-        reviewsSection.hidden = true;
-        return;
-    }
-
-    showStatus(detail, "Loading game…", { loading: true });
-
-    try {
-        const [game, games] = await Promise.all([fetchGameById(gameId), fetchGames()]);
-        initDropdown(games);
-
-        if (!game) {
-            showStatus(detail, "We couldn't find that game. It may have been lost in the Lost Woods.", { error: true });
-            reviewsSection.hidden = true;
-            return;
-        }
-
-        renderGame(game);
-        setupForm();
-        renderReviews();
-    } catch (error) {
-        console.error(error);
-        showStatus(detail, "Couldn't reach Hyrule. Check your connection and refresh.", { error: true });
-        reviewsSection.hidden = true;
-    }
-}
-
-init();

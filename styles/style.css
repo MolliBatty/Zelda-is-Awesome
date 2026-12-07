@@ -644,4 +644,28 @@ textarea {
 	.dropdown {
 		width: 100%;
 	}
+
+	
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 2rem;
+}
+
+.game-cover {
+    width: 100%;
+    max-width: 260px;
+    border-radius: 8px;
+}
+
+@media (max-width: 650px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .game-cover {
+        justify-self: center;
+    }
 }
